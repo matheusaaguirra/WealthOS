@@ -3499,5 +3499,69 @@ export const translations: Record<string, readonly [string, string]> = {
   "Lançamento atualizado. Saldos recalculados.": [
     "Transaction updated. Balances recalculated.",
     "Movimiento actualizado. Saldos recalculados."
+  ],
+  "Mais opções": [
+    "More options",
+    "Más opciones"
+  ],
+  "Gasto fixo": [
+    "Recurring expense",
+    "Gasto fijo"
+  ],
+  "Sonhos e metas": [
+    "Dreams and goals",
+    "Sueños y metas"
+  ],
+  "Repete todo mês ou todo ano": [
+    "Repeats every month or every year",
+    "Se repite cada mes o cada año"
+  ],
+  "Envia o valor para uma meta": [
+    "Sends the amount to a goal",
+    "Envía el importe a una meta"
+  ],
+  "Categoria do gasto fixo": [
+    "Recurring expense category",
+    "Categoría del gasto fijo"
+  ],
+  "Meta de destino": [
+    "Destination goal",
+    "Meta de destino"
+  ],
+  "Faltam {0} para esta meta. O valor sai da conta escolhida e entra na meta.": [
+    "{0} left to reach this goal. The amount leaves the chosen account and goes into the goal.",
+    "Faltan {0} para esta meta. El importe sale de la cuenta elegida y entra en la meta."
+  ],
+  "Você ainda não tem metas. Crie uma em Metas e sonhos para enviar dinheiro a ela.": [
+    "You don't have any goals yet. Create one in Goals and dreams to send money to it.",
+    "Aún no tienes metas. Crea una en Metas y sueños para enviarle dinero."
+  ],
+  "Este lançamento foi enviado para a meta {0}. Se você mudar o valor, a meta é ajustada junto.": [
+    "This transaction was sent to the goal {0}. If you change the amount, the goal is adjusted too.",
+    "Este movimiento se envió a la meta {0}. Si cambias el importe, la meta se ajusta también."
+  ],
+  "Este lançamento foi enviado para uma meta. Ele precisa continuar sendo essa despesa.": [
+    "This transaction was sent to a goal. It must stay as that expense.",
+    "Este movimiento se envió a una meta. Debe seguir siendo ese gasto."
+  ],
+  "O valor ultrapassa o que falta para a meta.": [
+    "The amount exceeds what is left for the goal.",
+    "El importe supera lo que falta para la meta."
+  ],
+  "Escolha a meta que vai receber o valor.": [
+    "Choose the goal that will receive the amount.",
+    "Elige la meta que recibirá el importe."
+  ],
+  "Valor enviado para a meta {0}.": [
+    "Amount sent to the goal {0}.",
+    "Importe enviado a la meta {0}."
+  ],
+  "Lançamento estornado. O valor voltou da meta para a conta.": [
+    "Transaction reversed. The amount returned from the goal to the account.",
+    "Movimiento anulado. El importe volvió de la meta a la cuenta."
+  ],
+  "Categorias": [
+    "Categories",
+    "Categorías"
   ]
 };

@@ -66,7 +66,7 @@ export class IconComponent {
     circle: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
   };
   private readonly aliases:Record<string,string> = {
-    'Alimentação':'food','Moradia':'home','Transporte':'car','Compras':'bag','Saúde':'heart','Lazer':'sparkles','Educação':'book','Salário':'income','Freelance':'briefcase',
+    'Alimentação':'food','Moradia':'home','Transporte':'car','Compras':'bag','Saúde':'heart','Lazer':'sparkles','Educação':'book','Salário':'income','Freelance':'briefcase','Gasto fixo':'recurring','Sonhos e metas':'goals',
     '⚑':'goals','⌑':'food','⌂':'home','↗':'external','▢':'bag','♡':'heart','✦':'sparkles','▤':'book','↓':'income','⌘':'briefcase','·':'circle',
   };
   get path():string { return this.paths[this.aliases[this.name]||this.name]||this.paths['circle']; }

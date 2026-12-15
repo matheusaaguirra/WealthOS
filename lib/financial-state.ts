@@ -2,7 +2,7 @@ import { AuthError } from './auth-core';
 import { assertNoDuplicate, balance, validateAmount, validateDate, validateFixedIncomeInvestment, validateRecurringExpense, type RecurringExpense, type FixedIncomeInvestment, type Entry } from '../wealthos-source/packages/finance/src/index';
 
 export interface Account {id:string;name:string;institution:string;color:string;openingBalanceCents:number;balanceGroup?:'WALLET'|'SEPARATE'}
-export interface Transaction extends Entry {description:string;category:string;idempotencyKey:string;recurringRuleId?:string;recurringMonth?:string}
+export interface Transaction extends Entry {description:string;category:string;idempotencyKey:string;recurringRuleId?:string;recurringMonth?:string;goalId?:string}
 export interface Budget {id:string;category:string;limitCents:number}
 export interface Goal {id:string;name:string;targetCents:number;savedCents:number;icon:string}
 export interface FinancialState {accounts:Account[];transactions:Transaction[];budgets:Budget[];goals:Goal[];investments?:FixedIncomeInvestment[];recurringExpenses?:RecurringExpense[]}
@@ -25,7 +25,7 @@ export function validateFinancialState(input:unknown):FinancialState{
   const accounts=rows(data.accounts,100).map(raw=>{const r=object(raw,['id','name','institution','color','openingBalanceCents','balanceGroup']);const color=text(r.color,7);if(!/^#[0-9a-f]{6}$/i.test(color))invalid();if(r.balanceGroup!==undefined&&r.balanceGroup!=='WALLET'&&r.balanceGroup!=='SEPARATE')invalid('Classificação de conta inválida.');return{id:id(r.id),name:text(r.name,80),institution:text(r.institution,80),color,openingBalanceCents:integer(r.openingBalanceCents,-1e9,1e9),...(r.balanceGroup===undefined?{}:{balanceGroup:r.balanceGroup as 'WALLET'|'SEPARATE'})};});
   unique(accounts,r=>r.id);
   const transactions:Transaction[]=rows(data.transactions,2000).map(raw=>{
-    const r=object(raw,['id','accountId','amountCents','type','date','reversedAt','description','category','idempotencyKey','recurringRuleId','recurringMonth']);
+    const r=object(raw,['id','accountId','amountCents','type','date','reversedAt','description','category','idempotencyKey','recurringRuleId','recurringMonth','goalId']);
     const accountId=id(r.accountId);if(!accounts.some(a=>a.id===accountId))invalid('Um lançamento está vinculado a uma conta inexistente.');
     const amountCents=integer(r.amountCents,1,1e9);validateAmount(amountCents);
     const date=text(r.date,10);try{validateDate(date);}catch{invalid('Data inválida.');}
@@ -33,7 +33,8 @@ export function validateFinancialState(input:unknown):FinancialState{
     if(r.reversedAt!==undefined&&r.reversedAt!==null&&(typeof r.reversedAt!=='string'||!/^\d{4}-\d{2}-\d{2}T/.test(r.reversedAt)||!Number.isFinite(Date.parse(r.reversedAt))))invalid('Estorno inválido.');
     if((r.recurringRuleId===undefined)!==(r.recurringMonth===undefined))invalid('Origem recorrente incompleta.');
     if(r.recurringRuleId!==undefined){if(r.type!=='EXPENSE')invalid('Lançamento recorrente deve ser despesa.');id(r.recurringRuleId);if(typeof r.recurringMonth!=='string'||!/^\d{4}-(0[1-9]|1[0-2])$/.test(r.recurringMonth)||!date.startsWith(r.recurringMonth+'-'))invalid('Mês recorrente inválido.');}
-    return{id:id(r.id),accountId,amountCents,type:r.type,date,description:text(r.description,120),category:text(r.category,60),idempotencyKey:id(r.idempotencyKey),...(r.reversedAt?{reversedAt:r.reversedAt as string}:{}),...(r.recurringRuleId?{recurringRuleId:r.recurringRuleId as string,recurringMonth:r.recurringMonth as string}:{})};
+    if(r.goalId!==undefined){id(r.goalId);if(r.type!=='EXPENSE')invalid('Lançamento enviado para meta deve ser despesa.');}
+    return{id:id(r.id),accountId,amountCents,type:r.type,date,description:text(r.description,120),category:text(r.category,60),idempotencyKey:id(r.idempotencyKey),...(r.reversedAt?{reversedAt:r.reversedAt as string}:{}),...(r.recurringRuleId?{recurringRuleId:r.recurringRuleId as string,recurringMonth:r.recurringMonth as string}:{}),...(r.goalId?{goalId:r.goalId as string}:{})};
   });
   unique(transactions,r=>r.id);unique(transactions,r=>r.idempotencyKey);assertNoDuplicate(transactions);
   unique(transactions.filter(r=>r.recurringRuleId),r=>r.recurringRuleId+':'+r.recurringMonth);

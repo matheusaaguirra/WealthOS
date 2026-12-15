@@ -327,3 +327,13 @@ html[data-theme='dark']{color-scheme:dark}
 .auth-language{max-width:220px;margin:0 0 22px auto}.language-settings{padding:20px;margin-bottom:24px}.language-settings app-language-picker{max-width:320px}@media(max-width:600px){.auth-language{max-width:100%;margin-bottom:22px}.language-settings app-language-picker{max-width:100%}}
 
 .recurring-sync-warning{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;margin-bottom:20px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:10px;font-size:13px;overflow-wrap:anywhere}.recurring-sync-warning button{flex-shrink:0}@media(max-width:560px){.recurring-sync-warning{align-items:stretch;flex-direction:column}}
+
+/* Editar / Estornar: dois botões distintos, alinhados à direita da linha, sem encostar um no outro. */
+.row-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.row-actions .text-button{min-height:34px;margin:0;padding:0 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface-subtle);font-size:12px;font-weight:650;color:var(--accent);text-decoration:none}
+.row-actions .text-button:hover:not(:disabled){border-color:var(--accent)}
+.row-actions .reverse-button{color:#b4572f;border-color:#e6c7b8}
+html[data-theme='dark'] .row-actions .text-button{border-color:#2c3d55}
+html[data-theme='dark'] .row-actions .reverse-button{color:#e8a27c;border-color:#5b3d30}
+.row-actions .text-button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:700px){.row-actions .text-button{min-height:44px}}
