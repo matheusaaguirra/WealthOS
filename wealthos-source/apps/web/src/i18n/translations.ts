@@ -3423,5 +3423,81 @@ export const translations: Record<string, readonly [string, string]> = {
   "Crie uma regra mensal. Os vencidos do mês atual entram no saldo automaticamente ao abrir ou atualizar os dados. Cada regra entra apenas uma vez por mês.": [
     "Create a monthly rule. Current-month expenses due affect the balance automatically when you open or refresh your data. Each rule is recorded once per month.",
     "Crea una regla mensual. Los gastos vencidos del mes actual afectan al saldo automáticamente al abrir o actualizar los datos. Cada regla se registra una vez al mes."
+  ],
+  "/ ano": [
+    "/ year",
+    "/ año"
+  ],
+  "Todo ano em {0}": [
+    "Every year on {0}",
+    "Cada año el {0}"
+  ],
+  "Todo mês": [
+    "Every month",
+    "Cada mes"
+  ],
+  "Todo ano": [
+    "Every year",
+    "Cada año"
+  ],
+  "Próximo vencimento em {0}": [
+    "Next due in {0}",
+    "Próximo vencimiento en {0}"
+  ],
+  "Editar lançamento": [
+    "Edit transaction",
+    "Editar movimiento"
+  ],
+  "Editar {0}": [
+    "Edit {0}",
+    "Editar {0}"
+  ],
+  "Salvar também como gasto fixo": [
+    "Also save as a recurring expense",
+    "Guardar también como gasto fijo"
+  ],
+  "Este valor entra agora nos lançamentos e passa a se repetir todo mês, no mesmo dia da data escolhida.": [
+    "This amount is recorded now and will repeat every month on the same day as the chosen date.",
+    "Este importe se registra ahora y se repetirá cada mes, el mismo día de la fecha elegida."
+  ],
+  "Este valor entra agora nos lançamentos e passa a se repetir todo ano, no mesmo mês e dia da data escolhida.": [
+    "This amount is recorded now and will repeat every year in the same month and day as the chosen date.",
+    "Este importe se registra ahora y se repetirá cada año, en el mismo mes y día de la fecha elegida."
+  ],
+  "Este lançamento veio de um gasto fixo. Ele continua como despesa dentro do mesmo mês de referência.": [
+    "This transaction came from a recurring expense. It stays an expense within the same reference month.",
+    "Este movimiento proviene de un gasto fijo. Sigue siendo un gasto dentro del mismo mes de referencia."
+  ],
+  "Este lançamento veio de um gasto fixo. Ele precisa continuar sendo uma despesa dentro do mesmo mês de referência.": [
+    "This transaction came from a recurring expense. It must stay an expense within the same reference month.",
+    "Este movimiento proviene de un gasto fijo. Debe seguir siendo un gasto dentro del mismo mes de referencia."
+  ],
+  "Crie uma regra mensal ou anual. Os vencidos do mês atual entram no saldo automaticamente ao abrir ou atualizar os dados. Cada regra entra apenas uma vez por vencimento.": [
+    "Create a monthly or annual rule. Current-month expenses due affect the balance automatically when you open or refresh your data. Each rule is recorded once per due date.",
+    "Crea una regla mensual o anual. Los gastos vencidos del mes actual afectan al saldo automáticamente al abrir o actualizar los datos. Cada regla se registra una vez por vencimiento."
+  ],
+  "Em gastos anuais, o mês de início define o mês do vencimento de todo ano.": [
+    "For annual expenses, the start month sets the month they fall due each year.",
+    "En los gastos anuales, el mes de inicio define el mes de vencimiento de cada año."
+  ],
+  "Lançamento não encontrado. Recarregue seus dados.": [
+    "Transaction not found. Reload your data.",
+    "Movimiento no encontrado. Recarga tus datos."
+  ],
+  "Lançamentos estornados não podem ser editados.": [
+    "Reversed transactions cannot be edited.",
+    "Los movimientos anulados no se pueden editar."
+  ],
+  "O limite é de 100 gastos fixos.": [
+    "The limit is 100 recurring expenses.",
+    "El límite es de 100 gastos fijos."
+  ],
+  "Lançamento salvo e gasto fixo criado.": [
+    "Transaction saved and recurring expense created.",
+    "Movimiento guardado y gasto fijo creado."
+  ],
+  "Lançamento atualizado. Saldos recalculados.": [
+    "Transaction updated. Balances recalculated.",
+    "Movimiento actualizado. Saldos recalculados."
   ]
 };
