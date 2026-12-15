@@ -8,7 +8,7 @@ import { TradingChartComponent } from './trading-chart.component';
 import { IconComponent } from './icon.component';
 import { PwaInstallComponent } from './pwa-install.component';
 import { SelectFieldComponent, SelectOption } from './select-field.component';
-import { CategoryPickerComponent } from './category-picker.component';
+import { CategoryPickerComponent, FIXED_EXPENSE_CATEGORY, GOAL_CATEGORY } from './category-picker.component';
 import { AccountPickerComponent } from './account-picker.component';
 import { NumericInputDirective } from './numeric-input.directive';
 import { StatementImportComponent, ImportedStatementRow } from './statement-import.component';
@@ -19,7 +19,7 @@ import { createAccountFromDraft, defaultAccountId, isWalletAccount, type Account
 import {siteAuth,marketApi,SiteUser,AuthConfig,StockResponse,CryptoResponse} from './services/site-api';
 import { balance, summarize, parseMoneyToCents, validateAmount, validateDate, assertNoDuplicate, Entry, stockPosition, sectorPerformance, StockQuote, Holding, FIXED_INCOME_TYPES, FixedIncomeInvestment, FixedIncomeDraft, fixedIncomeFromDraft, summarizeFixedIncome, RecurringExpense, RecurringFrequency, dueRecurringExpenses, recurringDate, recurringToday, dueRecurringThroughDate, recurringAppliesInMonth, nextRecurringMonth } from '@wealthos/finance';
 interface Account { id:string; name:string; institution:string; color:string; openingBalanceCents:number; balanceGroup?:AccountBalanceGroup; balanceCents?:number; }
-interface Transaction extends Entry { description:string; category:string; idempotencyKey:string; recurringRuleId?:string; recurringMonth?:string; }
+interface Transaction extends Entry { description:string; category:string; idempotencyKey:string; recurringRuleId?:string; recurringMonth?:string; goalId?:string; }
 interface Budget { id:string; category:string; limitCents:number; }
 interface Goal { id:string; name:string; targetCents:number; savedCents:number; icon:string; }
 interface State { accounts:Account[]; transactions:Transaction[]; budgets:Budget[]; goals:Goal[]; investments?:FixedIncomeInvestment[]; recurringExpenses?:RecurringExpense[]; }
@@ -181,7 +181,7 @@ export class AppComponent {
   accountDeleteConfirmed=false;
   private resumeTransactionAfterSetup=false;
 
-  draft={description:'',amount:'',type:'EXPENSE',category:'Alimentação',accountId:'',date:this.localToday(),name:'',institution:'',color:'#8052cb',opening:'0',target:'',saved:'0',goalId:'',balanceGroup:'WALLET' as AccountBalanceGroup,fixedExpense:false,fixedFrequency:'MONTHLY' as RecurringFrequency};
+  draft={description:'',amount:'',type:'EXPENSE',category:'Alimentação',accountId:'',date:this.localToday(),name:'',institution:'',color:'#8052cb',opening:'0',target:'',saved:'0',goalId:'',balanceGroup:'WALLET' as AccountBalanceGroup,fixedCategory:'Moradia',fixedFrequency:'MONTHLY' as RecurringFrequency};
   recurringDraft={id:'',description:'',amount:'',accountId:'',category:'Moradia',day:1,startMonth:this.month,endMonth:'',active:true,frequency:'MONTHLY' as RecurringFrequency};
   get recurringRules(){return this.state.recurringExpenses??[];}
   get dueRecurring(){return dueRecurringExpenses(this.recurringRules,this.state.transactions,this.month);}
@@ -239,7 +239,7 @@ export class AppComponent {
   accountName(id:string){return this.state.accounts.find(a=>a.id===id)?.name||translate('Conta indisponível');}
   accountBalance(a:Account){return balance(a.openingBalanceCents,this.state.transactions.filter(t=>t.accountId===a.id));}
   percent(value:number,total:number){return total>0?Math.min(100,Math.round(value/total*100)):0;}
-  categoryIcon(c:string){return ({'Alimentação':'food','Moradia':'home','Transporte':'car','Compras':'bag','Saúde':'heart','Lazer':'sparkles','Educação':'book','Salário':'income','Freelance':'briefcase'} as Record<string,string>)[c]||'circle';}
+  categoryIcon(c:string){return ({'Alimentação':'food','Moradia':'home','Transporte':'car','Compras':'bag','Saúde':'heart','Lazer':'sparkles','Educação':'book','Salário':'income','Freelance':'briefcase',[FIXED_EXPENSE_CATEGORY]:'recurring',[GOAL_CATEGORY]:'goals'} as Record<string,string>)[c]||'circle';}
   navigate(v:View){if(!this.user||!this.dataReady)return;this.view=v;this.mobileMenu=false;this.search='';this.filterType='ALL';this.filterAccount='ALL';if(v==='stocks')this.selectStockTab('portfolio');}
   changeMonth(delta:number){const d=new Date(this.month+'-02T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+delta);this.month=d.toISOString().slice(0,7);}
   chooseMonth(){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(this.month))this.month=this.localToday().slice(0,7);}
@@ -250,7 +250,7 @@ export class AppComponent {
     this.editingAccountId='';this.editingTransactionId='';
     this.accountOnboarding=kind==='account'&&!this.state.accounts.length;
     this.returnFocus=document.activeElement as HTMLElement;this.modal=kind;this.error='';if(kind==='transaction')this.transactionKey=this.uuid();
-    this.draft={description:'',amount:'',type:'EXPENSE',category:'Alimentação',accountId:defaultAccountId(this.state.accounts),date:this.localToday(),name:'',institution:'',color:'#8052cb',opening:'0',target:'',saved:'0',goalId:'',balanceGroup:'WALLET' as AccountBalanceGroup,fixedExpense:false,fixedFrequency:'MONTHLY' as RecurringFrequency};
+    this.draft={description:'',amount:'',type:'EXPENSE',category:'Alimentação',accountId:defaultAccountId(this.state.accounts),date:this.localToday(),name:'',institution:'',color:'#8052cb',opening:'0',target:'',saved:'0',goalId:'',balanceGroup:'WALLET' as AccountBalanceGroup,fixedCategory:'Moradia',fixedFrequency:'MONTHLY' as RecurringFrequency};
     if(kind==='progress'&&item){this.draft.goalId=item.id;this.draft.name=item.name;}
     setTimeout(()=>(document.querySelector<HTMLElement>('.dialog input, .dialog select, .dialog app-select-field button')||document.querySelector<HTMLElement>('.dialog button'))?.focus());
   }
@@ -275,6 +275,14 @@ export class AppComponent {
     this.draft={...this.draft,description:t.description,amount:(t.amountCents/100).toFixed(2).replace('.',','),type:t.type,category:t.category,accountId:t.accountId,date:t.date};
   }
   get editingTransactionFromRule(){return !!this.state.transactions.find(t=>t.id===this.editingTransactionId)?.recurringRuleId;}
+  get editingGoalTransaction(){return this.state.transactions.find(t=>t.id===this.editingTransactionId&&t.goalId)??null;}
+  readonly fixedExpenseCategory=FIXED_EXPENSE_CATEGORY;
+  readonly goalCategory=GOAL_CATEGORY;
+  get goalOptions():SelectOption[]{return this.state.goals.map(g=>({value:g.id,label:g.name,localize:false,description:this.money(g.savedCents)+' / '+this.money(g.targetCents),icon:'goals'}));}
+  goalName(id?:string){return this.state.goals.find(g=>g.id===id)?.name??'';}
+  get selectedGoal(){return this.state.goals.find(g=>g.id===this.draft.goalId)??null;}
+  /** Escolher "Sonhos e metas" já seleciona a primeira meta; "Gasto fixo" mantém a categoria real escolhida à parte. */
+  chooseTransactionCategory(value:string){this.draft.category=value;if(value===GOAL_CATEGORY&&!this.state.goals.some(g=>g.id===this.draft.goalId))this.draft.goalId=this.state.goals[0]?.id??'';}
   private async persist(){if(!this.user||!this.dataReady)throw new Error(translate('Entre na sua conta e carregue os dados antes de salvar.'));const saved=await siteAuth.saveFinance(this.state,this.revision);this.state=saved.state;this.revision=saved.revision;}
   async save(){if(this.busy||!this.user||!this.dataReady||!this.modal)return;const previous=this.state;this.error='';this.busy=true;let savedMessage='';try{
     if(this.modal==='deleteAccount'){
@@ -315,26 +323,41 @@ export class AppComponent {
     }else if(this.modal==='transaction'){
       const cents=parseMoneyToCents(this.draft.amount);validateAmount(cents);validateDate(this.draft.date);
       if(!this.draft.description.trim())throw new Error(translate('Informe uma descrição.'));if(!this.state.accounts.some(a=>a.id===this.draft.accountId))throw new Error(translate('Selecione uma conta.'));
-      const fields={accountId:this.draft.accountId,description:this.draft.description.trim(),amountCents:cents,type:this.draft.type as 'INCOME'|'EXPENSE',category:this.draft.category,date:this.draft.date};
+      const kind=this.draft.type==='EXPENSE'&&!this.editingTransactionId?this.draft.category:'';
+      const fixed=kind===FIXED_EXPENSE_CATEGORY,toGoal=kind===GOAL_CATEGORY;
+      const fields={accountId:this.draft.accountId,description:this.draft.description.trim(),amountCents:cents,type:this.draft.type as 'INCOME'|'EXPENSE',category:fixed?this.draft.fixedCategory:this.draft.category,date:this.draft.date};
       if(this.editingTransactionId){
         const original=this.state.transactions.find(item=>item.id===this.editingTransactionId);
         if(!original)throw new Error(translate('Lançamento não encontrado. Recarregue seus dados.'));
         if(original.reversedAt)throw new Error(translate('Lançamentos estornados não podem ser editados.'));
         if(original.recurringRuleId&&(fields.type!=='EXPENSE'||!fields.date.startsWith(original.recurringMonth+'-')))throw new Error(translate('Este lançamento veio de um gasto fixo. Ele precisa continuar sendo uma despesa dentro do mesmo mês de referência.'));
+        let goals=this.state.goals;
+        if(original.goalId){
+          if(fields.type!=='EXPENSE'||fields.category!==original.category)throw new Error(translate('Este lançamento foi enviado para uma meta. Ele precisa continuar sendo essa despesa.'));
+          const goal=goals.find(g=>g.id===original.goalId);
+          if(goal){const savedCents=goal.savedCents-original.amountCents+cents;if(savedCents<0||savedCents>goal.targetCents)throw new Error(translate('O valor ultrapassa o que falta para a meta.'));goals=goals.map(g=>g.id===goal.id?{...g,savedCents}:g);}
+        }
         const updated:Transaction={...original,...fields};
-        this.state={...this.state,transactions:this.state.transactions.map(item=>item.id===original.id?updated:item)};
+        this.state={...this.state,goals,transactions:this.state.transactions.map(item=>item.id===original.id?updated:item)};
         savedMessage=translate('Lançamento atualizado. Saldos recalculados.');
       }else{
         const t:Transaction={id:this.uuid(),...fields,idempotencyKey:this.transactionKey};
-        let recurringExpenses=this.state.recurringExpenses;
-        if(this.draft.fixedExpense&&fields.type==='EXPENSE'){
+        let recurringExpenses=this.state.recurringExpenses,goals=this.state.goals;
+        if(fixed){
           if(this.recurringRules.length>=100)throw new Error(translate('O limite é de 100 gastos fixos.'));
           const rule:RecurringExpense={id:this.uuid(),accountId:fields.accountId,description:fields.description,category:fields.category,amountCents:cents,day:Number(fields.date.slice(8,10)),startMonth:fields.date.slice(0,7),active:true,...(this.draft.fixedFrequency==='ANNUAL'?{frequency:'ANNUAL' as const}:{})};
           t.recurringRuleId=rule.id;t.recurringMonth=rule.startMonth;
           recurringExpenses=[...this.recurringRules,rule];
           savedMessage=translate('Lançamento salvo e gasto fixo criado.');
+        }else if(toGoal){
+          const goal=goals.find(g=>g.id===this.draft.goalId);
+          if(!goal)throw new Error(translate('Escolha a meta que vai receber o valor.'));
+          if(goal.savedCents+cents>goal.targetCents)throw new Error(translate('O valor ultrapassa o que falta para a meta.'));
+          t.goalId=goal.id;
+          goals=goals.map(g=>g.id===goal.id?{...g,savedCents:g.savedCents+cents}:g);
+          savedMessage=translate('Valor enviado para a meta {0}.',[goal.name]);
         }
-        this.state={...this.state,transactions:[...this.state.transactions.filter(item=>item.id!==t.id),t],...(recurringExpenses===undefined?{}:{recurringExpenses})};
+        this.state={...this.state,goals,transactions:[...this.state.transactions.filter(item=>item.id!==t.id),t],...(recurringExpenses===undefined?{}:{recurringExpenses})};
       }
     }else if(this.modal==='account'){
       const original=this.editingAccountId?this.state.accounts.find(a=>a.id===this.editingAccountId):null;
@@ -356,7 +379,7 @@ export class AppComponent {
     this.notify(createdPrincipal?translate('Conta principal salva. Você já pode registrar seus lançamentos.'):savedMessage||translate('Tudo certo! Alteração salva na sua conta.'));
     if(resumeTransaction){this.openModal('transaction');this.returnFocus=returnFocus;}
   }catch(error){this.state=previous;this.error=error instanceof Error?error.message:translate('Não foi possível salvar. Tente novamente.');}finally{this.busy=false;}}
-  async reverse(t:Transaction){if(t.reversedAt||this.busy||!this.user)return;const previous=this.state;this.busy=true;try{const updated:Transaction={...t,reversedAt:new Date().toISOString()};this.state={...this.state,transactions:this.state.transactions.map(item=>item.id===t.id?updated:item)};await this.persist();this.notify(translate('Lançamento estornado. Saldo atualizado.'));}catch(error){this.state=previous;this.notify(error instanceof Error?error.message:translate('Não foi possível estornar.'));}finally{this.busy=false;}}
+  async reverse(t:Transaction){if(t.reversedAt||this.busy||!this.user)return;const previous=this.state;this.busy=true;try{const updated:Transaction={...t,reversedAt:new Date().toISOString()};const goals=t.goalId?this.state.goals.map(g=>g.id===t.goalId?{...g,savedCents:Math.max(0,g.savedCents-t.amountCents)}:g):this.state.goals;this.state={...this.state,goals,transactions:this.state.transactions.map(item=>item.id===t.id?updated:item)};await this.persist();this.notify(t.goalId?translate('Lançamento estornado. O valor voltou da meta para a conta.'):translate('Lançamento estornado. Saldo atualizado.'));}catch(error){this.state=previous;this.notify(error instanceof Error?error.message:translate('Não foi possível estornar.'));}finally{this.busy=false;}}
   exportData(){if(!this.user||!this.dataReady)return;try{downloadFinancialReportPdf(this.state.transactions.map(t=>({...t,account:this.accountName(t.accountId)})));this.notify(translate('Relatório financeiro em PDF gerado.'));}catch(error){this.notify(error instanceof Error?error.message:translate('Não foi possível gerar o PDF. Tente novamente.'));}}
   exportTransactionsPdf(){downloadTransactionsPdf(this.filteredTransactions.map(t=>({...t,account:this.accountName(t.accountId)})),this.month);this.notify(translate('PDF dos lançamentos gerado.'));}
   async importStatementRows(rows:ImportedStatementRow[]){
